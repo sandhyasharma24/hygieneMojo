@@ -2,7 +2,7 @@
 
 **Severity:** INFO / WARNING · **Default:** off, turn it on with `-Dhygiene.checkTodos=true` · **Validator:** `TodoCommentValidator`
 
-How many comments contain `TODO`, `FIXME`, `HACK`, `XXX`, `NOSONAR` or `BUG`. Only comments are searched, not code or strings; in Markdown files only HTML comments (`<!-- ... -->`) count, not plain text. It is one finding for the whole project, naming the files and lines that have the most. Above `todoThreshold` (20) it is a WARNING.
+Counts lines of comments containing `TODO`, `FIXME`, `HACK`, `XXX`, `NOSONAR` or `BUG`. A line with several markers counts once, and only uppercase whole words match. Only comments are searched, not code or strings; in Markdown files only HTML comments (`<!-- ... -->`) count, not plain text. Test source directories are skipped. It is one finding for the whole project, naming the files and lines that have the most. Above `todoThreshold` (20) it is a WARNING.
 
 ## Why it matters
 
@@ -22,6 +22,15 @@ class Order {
 }
 ```
 
+### A comment in Spring Boot configuration
+
+`src/main/resources/application.yml`:
+
+```yaml
+server:
+  port: 8080 # TODO: configure per environment
+```
+
 ## Not reported
 
 `src/main/java/shop/Order.java`:
@@ -33,6 +42,29 @@ class Order {
     // the amount is checked in Cart
     void pay() {
     }
+}
+```
+
+### A marker in a quoted configuration value
+
+`src/main/resources/application.yml`:
+
+```yaml
+app:
+  message: "Remember # TODO: configure the server"
+```
+
+The marker is part of the value, not a YAML comment.
+
+### A comment in test sources
+
+`src/test/java/shop/OrderTest.java`:
+
+```java
+package shop;
+
+class OrderTest {
+    // TODO: add a test for declined payments
 }
 ```
 
